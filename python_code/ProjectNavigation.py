@@ -6,7 +6,7 @@ from common_utilities.rotation_matrices import i2m_rotation_matrix
 
 
 
-class FixedWingNavigation:
+class ProjectNavigation:
 
     def __init__(self, param, autograder=False):
 
@@ -40,10 +40,10 @@ class FixedWingNavigation:
         # If we have not yet planned a path, do so now
         if self.waypoints is None:
             # Find a viable path using RRT
-            raw_path = self.plan_rrt(world, 
-                                     self.param["initial_conditions"]["states"][0:3, [0]], 
+            raw_path = self.plan_rrt(world,
+                                     self.param["initial_conditions"]["states"][0:3, [0]],
                                      self.param["navigation"]["goal_position"])
-            
+
             # Smooth the path by removing unnecessary waypoints
             self.waypoints = self.smooth_rrt(world, raw_path)
 
@@ -68,7 +68,7 @@ class FixedWingNavigation:
 
         # - GIVEN -
 
-        world  # FixedWingWorld object - Contains buildings and collision detection.
+        world  # ProjectWorld object - Contains buildings and collision detection.
         p_s    # 3 by 1 numpy array   - Start position [p_n, p_e, p_d] in NED coordinates.
         p_e    # 3 by 1 numpy array   - Goal position [p_n, p_e, p_d] in NED coordinates.
 
@@ -150,7 +150,7 @@ class FixedWingNavigation:
 
         # - GIVEN -
 
-        world     # FixedWingWorld object - Contains buildings and collision detection.
+        world     # ProjectWorld object - Contains buildings and collision detection.
         waypoints # 3 by N numpy array   - Waypoints from the RRT planner.
 
         world.exist_feasible_path # callable - Checks if a straight-line path is collision-free. Inputs: v_star, v_plus. Outputs: feasible
@@ -201,9 +201,9 @@ class FixedWingNavigation:
         self.world_limits # 2 by 1 numpy array - [north_limit, east_limit] in meters. The south and west limits are assumed to be 0.
         self.p_d          # float              - Down coordinate for the planning altitude (negative = up in NED).
 
-        # self.random.rand(autograder=autograder) # Generates a single sample from a standard uniform distribution. 
-                                                  # The behavior of this function is the same as np.random.rand() 
-                                                  # when autograder=False, but when autograder=True, it returns a 
+        # self.random.rand(autograder=autograder) # Generates a single sample from a standard uniform distribution.
+                                                  # The behavior of this function is the same as np.random.rand()
+                                                  # when autograder=False, but when autograder=True, it returns a
                                                   # deterministic sequence of values for testing purposes.
 
         # - WORK -
@@ -417,7 +417,7 @@ class FixedWingNavigation:
         if not save_files:
             return
 
-        from FixedWingWorld import FixedWingWorld
+        from ProjectWorld import ProjectWorld
 
         x_north = waypoints[0, :]
         y_east  = waypoints[1, :]
@@ -425,7 +425,7 @@ class FixedWingNavigation:
 
         lats, lons, alts = [], [], []
         for i in range(len(x_north)):
-            lat, lon, alt = FixedWingWorld.local2latlon(x_north[i], y_east[i], z_down[i], home)
+            lat, lon, alt = ProjectWorld.local2latlon(x_north[i], y_east[i], z_down[i], home)
             lats.append(lat)
             lons.append(lon)
             alts.append(alt)

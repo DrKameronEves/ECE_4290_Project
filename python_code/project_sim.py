@@ -2,8 +2,8 @@ import timeit
 import numpy as np
 
 from project_param import param
-from FixedWingWorld import FixedWingWorld
-from FixedWingNavigation import FixedWingNavigation
+from ProjectWorld import ProjectWorld
+from ProjectNavigation import ProjectNavigation
 
 # Reset random seed for repeatability (mirrors rng(seed) in projectSim.m)
 # seed = 3
@@ -14,10 +14,10 @@ LOAD_WORLD = False   # set False to generate a new world
 
 # Instantiate world and navigator
 if LOAD_WORLD:
-    world = FixedWingWorld.load("Test Mission World", param)
+    world = ProjectWorld.load("Test Mission World", param)
 else:
-    world = FixedWingWorld(param)
-nav   = FixedWingNavigation(param)
+    world = ProjectWorld(param)
+nav   = ProjectNavigation(param)
 
 # Export obstacle files (POI, poly files, and world .mat)
 world.generate_obstacle_files(param["home"], file_name)

@@ -4,7 +4,7 @@ from auto_grader_safe_functions.random import Random
 from common_utilities.collisions import line_crosses_plane, point_in_face
 
 
-class FixedWingWorld:
+class ProjectWorld:
 
     calibration_mode = False
 
@@ -158,7 +158,7 @@ class FixedWingWorld:
         # POI file
         with open(file_name + " POI.txt", 'w') as f:
             for o in range(self.obstacle_count):
-                lat, lon, _ = FixedWingWorld.local2latlon(
+                lat, lon, _ = ProjectWorld.local2latlon(
                     self.obstacle_centers[0, o],
                     self.obstacle_centers[1, o],
                     self.obstacle_centers[2, o],
@@ -171,7 +171,7 @@ class FixedWingWorld:
         for o in range(self.obstacle_count):
             with open(f"{file_name} Obstacle {o+1} Poly.poly", 'w') as f:
                 for i in range(4):
-                    lat, lon, _ = FixedWingWorld.local2latlon(
+                    lat, lon, _ = ProjectWorld.local2latlon(
                         self.obstacle_edges[0, i, o],
                         self.obstacle_edges[1, i, o],
                         self.obstacle_edges[2, i, o],
@@ -201,7 +201,7 @@ class FixedWingWorld:
 
     @classmethod
     def load(cls, filename, param):
-        # Load a world from a .mat file and populate a FixedWingWorld instance.
+        # Load a world from a .mat file and populate a ProjectWorld instance.
         # Works with files saved by this class OR by MATLAB's projectWorld.
         data = scipy.io.loadmat(filename if filename.endswith(".mat") else filename + ".mat")
 
