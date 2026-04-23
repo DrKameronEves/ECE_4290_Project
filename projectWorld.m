@@ -5,6 +5,8 @@ classdef projectWorld < handle
         obstacle_centers % Center of obstacles for mission planner files
         obstacle_edges   % Four cornors of obstacles for mission planner files
         obstacle_heights % Height of obstacles for mission planner files
+        max_box_count    % Maximum number of boxes I can use
+        obstacle_height_increment % How much each box inreases the height of the obstical
         save_files       % Flag to determine if mission planner files should be saved
     end
     methods
@@ -14,17 +16,19 @@ classdef projectWorld < handle
             self.save_files = Param.save_files;
 
             % Count the number of obstacles.
-            self.obstacle_count = Param.obstacle_count;
+            self.max_box_count = Param.max_box_count;
+            self.obstacle_height_increment = Param.obstacle_height_increment;
 
             % Indexs are (dimensions (3d), vertices per wall, walls per obstacle, and obstacle number)
-            self.obstacles        = NaN(3,4,5,self.obstacle_count);
-            self.obstacle_centers = [inf(3,self.obstacle_count),[Param.start_and_end_points(1:2,:);[0,0]]];
-            self.obstacle_edges   = NaN(3,4,self.obstacle_count);
-            self.obstacle_heights = NaN(1,self.obstacle_count);
+            self.obstacles        = NaN(3,4,5,[]);
+            self.obstacle_centers = [inf(3,[]),[Param.start_and_end_points(1:2,:);[0,0]]];
+            self.obstacle_edges   = NaN(3,4,[]);
+            self.obstacle_heights = NaN(1,[]);
 
             obstacle_index = 1;
+            box_count = 0;
             % For each obstacle
-            while obstacle_index <= self.obstacle_count
+            while box_count <  (self.max_box_count - Param.obstacle_min_height)
                 % Center of obstacle
                 center = [(Param.world_limits-Param.obstacle_minimum_spacing/2).*rand(2,1) + Param.obstacle_minimum_spacing/2;0];
                           % (Param.world_limits(2)-Param.obstacle_minimum_spacing/2)*rand + Param.obstacle_minimum_spacing/2;
@@ -36,7 +40,10 @@ classdef projectWorld < handle
                     self.obstacle_centers(:,obstacle_index) = center;
 
                     % Random height in allowed range
-                    height = randi([Param.obstacle_min_height, Param.obstacle_max_height])*Param.obstacle_height_increment;
+                    number_of_boxes = randi([Param.obstacle_min_height, Param.obstacle_max_height]);
+                    number_of_boxes = min(number_of_boxes,self.max_box_count - box_count);
+                    box_count = box_count + number_of_boxes;
+                    height = number_of_boxes*Param.obstacle_height_increment;
     
                     self.obstacle_heights(obstacle_index) = height;
 
@@ -77,6 +84,7 @@ classdef projectWorld < handle
                     obstacle_index = obstacle_index + 1;
                 end
             end
+            self.obstacle_count = obstacle_index - 1;
         end
         function path_exists = existFeasiblePath(self, v_star, v_plus)
             path_exists = true;
@@ -130,8 +138,8 @@ classdef projectWorld < handle
     
                 % Write POI to file
                 for o = 1:self.obstacle_count
-                    fprintf(fileID,"%.13f\t%.12f\tObstacle %i - %.2f m\n",...
-                        poi_lat(o),poi_lon(o),o,self.obstacle_heights(o));
+                    fprintf(fileID,"%.13f\t%.12f\tObstacle %i - %i boxes\n",...
+                        poi_lat(o),poi_lon(o),o,round(self.obstacle_heights(o)/self.obstacle_height_increment));
                 end
     
                 % Close POI File

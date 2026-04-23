@@ -7,14 +7,18 @@ classdef projectExamplePathPlanner < handle
         V               % List of each vertex location
         D               % Distance to step if a given path is valid.
         save_files      % Flag to determine if mission planner files ar generated.
+        animation % +
+        pause_time
     end
     methods
-        function self = projectExamplePathPlanner(Param)
+        function self = projectExamplePathPlanner(Param, animation) % +
             % Unpack Parameters
             self.D            = Param.distance_to_step;
             self.world_limits = Param.world_limits;
             self.pd           = Param.start_and_end_points(end,1);
             self.save_files   = Param.save_files;
+            self.pause_time   = Param.pause_time;
+            self.animation    = animation; % +
         end
         function waypoints = planRRT(self, world, ps, pe)
 
@@ -84,6 +88,13 @@ classdef projectExamplePathPlanner < handle
 
             % add the point to the graph
             self.G = addedge(self.G, v_star_index, vertex_index, v_star_distance);
+
+            % self.animation.draw_path([self.V(:,v_star_index),v_plus],'k');
+            % 
+            % drawnow;
+
+            % pause(self.pause_time);
+
         end
         function v_plus = planPath(self,v_star_index,p)
             % Get the coordinates of the closest point v_star
@@ -144,13 +155,13 @@ classdef projectExamplePathPlanner < handle
                 % Print mission plan information
                 fprintf(fileID, "QGC WPL 110\n"); % Print version number
                 fprintf(fileID, "0\t1\t0\t0\t0\t0\t0\t0\t0\t0\t0\t1\n"); % Print Home Point
-                fprintf(fileID, "1\t0\t3\t22\t0.00000000\t0.00000000\t0.00000000\t0.00000000" + ...
+                fprintf(fileID, "1\t0\t10\t22\t0.00000000\t0.00000000\t0.00000000\t0.00000000" + ...
                     "\t%.8f\t%.8f\t%.6f\t1\n",home(1), home(2), alt_AGL(1)); % Print takeoff
                 for i = 1:size(waypoints,2)
-                    fprintf(fileID, "1\t0\t3\t16\t1.00000000\t0.00000000\t0.00000000\t0.00000000" + ...
+                    fprintf(fileID, "1\t0\t10\t16\t0.00000000\t0.00000000\t0.00000000\t0.00000000" + ...
                     "\t%.8f\t%.8f\t%.6f\t1\n",lat(i), lon(i), alt_AGL(i)); % Print waypoint
                 end
-                fprintf(fileID, "1\t0\t3\t20\t0.00000000\t0.00000000\t0.00000000\t0.00000000" + ...
+                fprintf(fileID, "1\t0\t10\t20\t0.00000000\t0.00000000\t0.00000000\t0.00000000" + ...
                     "\t%.8f\t%.8f\t%.6f\t1\n",home(1), home(2), 3); % Print RTL
     
                 % Close file

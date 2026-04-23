@@ -1,21 +1,26 @@
 projectParam
 
 % Reset Random Number Generator for repeatablity
-% rng(1);
+seed = 3;
+rng(seed); 
 
 % Mission Plan File Name
 file_name = "Test Mission";
 
 % Instantiate objects
 world         = projectWorld(Param);
-path_planner  = projectExamplePathPlanner(Param);
+% load("Spring 2024 Final World.mat");
 animation     = projectAnimation(Param);
+path_planner  = projectExamplePathPlanner(Param,animation);
+
 
 % Draw the obstacles
 animation.draw_world(world,Param.start_and_end_points);
 
 % Export Obstacle Files
 world.generate_obstacle_files(Param.home, file_name)
+
+figure(1);
 
 % Timer to keep track of how long the planning takes
 planning_timer = tic;
@@ -31,8 +36,12 @@ planning_timer = tic;
 % Param.start_and_end_points(:,2). Your algoirthm should also create and 
 % save a mission plan file as described on canvas.
 
-waypoint_path = path_planner.planRRT(world, Param.start_and_end_points(:,1), Param.start_and_end_points(:,2));
-waypoint_path = path_planner.smoothRRT(world, waypoint_path);
+eval_func = @() evaulation_function(world, path_planner, Param);
+
+average_time = timeit(eval_func);
+
+waypoint_path = evaulation_function(world, path_planner, Param);
+
 path_planner.generate_mission_plan_file(waypoint_path, Param.home, file_name)
 
 % ------------------------------------------------------------------------
@@ -49,7 +58,7 @@ for i = 2:number_of_waypoints
 end
 
 % Display performance parameters
-fprintf("Your planner took %7.5e s to run.\n",planning_time);
+fprintf("Your planner took %7.5f ms to run.\n",average_time*1000);
 fprintf("Your path is %7f m long.\n",length_of_path);
 fprintf("Your path has %3i waypoints.\n",number_of_waypoints);
 if path_exists
@@ -59,12 +68,21 @@ else
 end 
 
 % Draw the path
-animation.draw_path(waypoint_path);
+animation.draw_path(waypoint_path,'r');
 
 % Activate the desired figure
 list_of_figures =  findobj('type','figure');
 number_of_figures = length(list_of_figures);
 if 1 <= number_of_figures
     figure(1);
+end
+
+% view(2)
+
+% saveas(gcf,string(seed)+".png")
+
+function waypoint_path = evaulation_function(world, path_planner, Param)
+    waypoint_path = path_planner.planRRT(world, Param.start_and_end_points(:,1), Param.start_and_end_points(:,2));
+    waypoint_path = path_planner.smoothRRT(world, waypoint_path);
 end
 

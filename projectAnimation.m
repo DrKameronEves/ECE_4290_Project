@@ -56,7 +56,7 @@ classdef projectAnimation < handle
             plot3(end_points(1,:), end_points(2,:), end_points(3,:),"pentagram","MarkerSize",2*self.marker_size,'Color','b');
         end
 
-        function draw_path(self, path)
+        function draw_path(self, path, color)
             if self.animate
                 % Get rotation matrix
                 Ri2m = self.i2m_rotation_matrix();
@@ -65,7 +65,7 @@ classdef projectAnimation < handle
                 path = Ri2m*path;
     
                 % Draw the path
-                plot3(path(1,:), path(2,:), path(3,:),"-x","LineWidth",self.line_width,"MarkerSize",self.marker_size,"Color","k");
+                plot3(path(1,:), path(2,:), path(3,:),"-x","LineWidth",self.line_width,"MarkerSize",self.marker_size,"Color",color);
             end
         end
 
